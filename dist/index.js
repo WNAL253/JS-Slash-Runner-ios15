@@ -35874,6 +35874,35 @@ function __thReleaseIframeHtml(srcUrl) {
 function __thInlineScript(code) {
 	return "<script>\n" + String(code || "").replace(/<\/script/gi, "<\\/script") + "\n<\/script>";
 }
+function __thSafeJsonStr(s) {
+	return JSON.stringify(String(s || ""))
+		.replace(/<\//g, "<\\/")
+		.replace(/\u2028/g, "\\u2028")
+		.replace(/\u2029/g, "\\u2029");
+}
+function __thTransformFrontendHtml(html) {
+	if (typeof html !== "string" || !/<script\b/i.test(html)) return html;
+	return html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
+		const typeMatch = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+		const rawType = (typeMatch ? (typeMatch[1] ?? typeMatch[2] ?? typeMatch[3] ?? "") : "").trim().toLowerCase();
+		const isModule = rawType === "module";
+		const isClassicJs = !rawType || rawType === "text/javascript" || rawType === "application/javascript" || rawType === "text/ecmascript" || rawType === "application/ecmascript";
+		if (!isModule && !isClassicJs) return full;
+		const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+		const srcVal = srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "").trim() : "";
+		if (isModule) {
+			if (srcVal) {
+				return `<script>window.__TT_RUN_REMOTE_MODULE__&&window.__TT_RUN_REMOTE_MODULE__(${__thSafeJsonStr(srcVal)},window.location.href);<\/script>`;
+			}
+			return `<script>window.__TT_RUN_USER_MODULE__&&window.__TT_RUN_USER_MODULE__(${__thSafeJsonStr(body)},window.location.href);<\/script>`;
+		}
+		if (srcVal) return full;
+		if (/\(\?<[=!]|\b(localStorage|sessionStorage|indexedDB)\b|\bimport\s*\(/.test(body)) {
+			return `<script>window.__TT_RUN_USER_CLASSIC__&&window.__TT_RUN_USER_CLASSIC__(${__thSafeJsonStr(body)},window.location.href);<\/script>`;
+		}
+		return full;
+	});
+}
 var __thIos15IframeBootstrap = [
 	"(function(){",
 	"var P = window.parent;",
@@ -35973,7 +36002,7 @@ function replaceVhInContent(content) {
 	return content;
 }
 function createSrcContent$1(content, use_blob_url) {
-	content = replaceVhInContent(content);
+	content = __thTransformFrontendHtml(replaceVhInContent(content));
 	return `<!DOCTYPE html>
 <html>
 <head>
@@ -35987,6 +36016,7 @@ html,body{margin:0!important;padding:0;overflow:hidden!important;max-width:100%!
 .char_avatar,.char-avatar{background-image:url('${getCharAvatarPath$1()}')}
 </style>
 ${__thInlineScript(__thIos15IframeBootstrap)}
+<script src="${__thExtLibBase}ios15-module-loader.js"><\/script>
 ${third_party_message_default}
 ${__thInlineScript("if (typeof window.$ !== 'function' && window.parent && window.parent.$) { window.$ = window.jQuery = window.parent.$; }")}
 ${__thInlineScript(predefine_default)}
@@ -46106,7 +46136,7 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2-ios15.5",
+	version: "4.13.2-ios15.6",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
 	auto_update: true,
 	minimum_client_version: "1.13.0",
@@ -62603,19 +62633,21 @@ var Container_default = /*#__PURE__*/ _plugin_vue_export_helper_default(Containe
 var third_party_script_default = `<script src="${__thExtLibBase}vue.runtime.global.prod.min.js"><\/script>\n<script src="${__thExtLibBase}vue-router.global.prod.min.js"><\/script>\n`;
 // src/panel/script/iframe.ts
 function createSrcContent(content, use_blob_url, use_cleanup_protector) {
+	const scriptBody = content.match(/^\s*```[^\n]*\n(.*)\n```\s*$/is)?.[1] ?? content;
 	return `<!DOCTYPE html>
 <html>
 <head>
 ${use_blob_url ? `<base href="${__thOrigin}/"/>` : ""}
 ${__thInlineScript(__thIos15IframeBootstrap)}
+<script src="${__thExtLibBase}ios15-module-loader.js"><\/script>
 ${third_party_script_default}
 ${__thInlineScript(parent_jquery_default)}
 ${__thInlineScript(predefine_default)}
 ${use_cleanup_protector && !content.includes("pagehide") ? __thInlineScript(cleanup_protector_default) : ""}
 </head>
 <body>
-<script type="module">
-${content.match(/^\s*```[^\n]*\n(.*)\n```\s*$/is)?.[1] ?? content}
+<script>
+window.__TT_RUN_USER_MODULE__ && window.__TT_RUN_USER_MODULE__(${__thSafeJsonStr(scriptBody)}, window.location.href);
 <\/script>
 </body>
 </html>
