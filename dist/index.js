@@ -46028,9 +46028,9 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2",
+	version: "4.13.2-ios15.2",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
-	auto_update: false,
+	auto_update: true,
 	minimum_client_version: "1.13.0",
 	i18n: {
 		"en": "i18n/en.json",
