@@ -35853,6 +35853,24 @@ var parent_jquery_default = "window.$ = window.parent.$;\nwindow.jQuery = window
 var predefine_default = "window._ = window.parent._;\nconst iframeId = window.frameElement?.id || window.name;\nif (iframeId) {\n  // Cache the iframe id in case frameElement disappears (e.g., Firefox removing srcdoc iframes on navigation)\n  // and also put it on window.name so it survives DOM removal.\n  window.__TH_IFRAME_ID = iframeId;\n  if (!window.name) {\n    window.name = iframeId;\n  }\n}\nlet result = _(window);\nresult = result.merge(_.pick(window.parent, ['EjsTemplate', 'TavernHelper', 'YAML', 'showdown', 'toastr', 'z']));\nresult = result.merge(_.omit(_.get(window.parent, 'TavernHelper'), '_bind'));\nresult = result.merge(\n  ...Object.entries(_.get(window.parent, 'TavernHelper')._bind).map(([key, value]) => ({\n    [key.replace('_', '')]: value.bind(window),\n  })),\n);\nresult.value();\n\n// pinia 4.0.0+ 必须设置这个, 考虑到影响了非常多脚本/前端, 直接在这里统一设置\n_.set(window, '__VUE_PROD_DEVTOOLS__', true); // 不使用 vue devtools 时不会有性能开销, 默认启用即可\n_.set(window, '__VUE_OPTIONS_API__', true);\n_.set(window, '__VUE_PROD_HYDRATION_MISMATCH_DETAILS__', false);\n\nObject.defineProperty(window, 'SillyTavern', {\n  get: () => {\n    const SillyTavern = _.get(window.parent, 'SillyTavern');\n    const getContext = () => {\n      return { ...SillyTavern.getContext(), writeExtensionField: _th_impl.writeExtensionField };\n    };\n    return { ...getContext(), getContext };\n  },\n});\n\n// 其实应该用 waitGlobalInitialized 来等待 Mvu 初始化完毕, 这里设置 window.Mvu 只是为了兼容性\nif (_.has(window.parent, 'Mvu')) {\n  Object.defineProperty(window, 'Mvu', {\n    get: () => _.get(window.parent, 'Mvu'),\n    // Mvu 脚本自己还会 `_.set()` 自己的变量, 所以这里设置一个空 set\n    set: () => {},\n    configurable: true,\n  });\n}\n\n$(window).on('pagehide', () => {\n  eventClearAll();\n});\n";
 var __thOrigin = window.location.origin;
 var __thExtLibBase = new URL("../lib/", import.meta.url).href;
+var __thIframePayloads = window.__TH_IFRAME_PAYLOADS__ || (window.__TH_IFRAME_PAYLOADS__ = Object.create(null));
+var __thIframeSeq = 0;
+function __thRegisterIframeHtml(html) {
+	const key = String(++__thIframeSeq);
+	__thIframePayloads[key] = html;
+	return `${__thExtLibBase}iframe-host.html?th_seq=${key}`;
+}
+function __thReleaseIframeHtml(srcUrl) {
+	if (typeof srcUrl !== "string") return;
+	if (srcUrl.startsWith("blob:")) {
+		try { URL.revokeObjectURL(srcUrl); } catch (_) {}
+		return;
+	}
+	const m = srcUrl.match(/[?&]th_seq=(\d+)/);
+	if (m && __thIframePayloads[m[1]] !== undefined) {
+		delete __thIframePayloads[m[1]];
+	}
+}
 function __thInlineScript(code) {
 	return "<script>\n" + String(code || "").replace(/<\/script/gi, "<\\/script") + "\n<\/script>";
 }
@@ -35870,6 +35888,7 @@ var __thIos15IframeBootstrap = [
 	"patchWindowGetter('indexedDB', null);",
 	"try { if (P && typeof P.fetch === 'function') { window.fetch = function(input, init){ return P.fetch(input, init); }; } } catch(_) {}",
 	"try { if (window.crypto && !window.crypto.subtle && P && P.crypto && P.crypto.subtle) { Object.defineProperty(window.crypto, 'subtle', { get: function(){ return P.crypto.subtle; }, configurable: true }); } } catch(_) {}",
+	"try { if (P && P.__TT_DIAG_LOG__ && !P.__TT_IFRAME_PROBED__) { P.__TT_IFRAME_PROBED__ = true; var hasLS = false, hasIDB = false; try { hasLS = !!(window.localStorage && typeof window.localStorage.setItem === 'function'); } catch(_) {} try { hasIDB = !!(window.indexedDB && typeof window.indexedDB.open === 'function'); } catch(_) {} P.__TT_DIAG_LOG__.push('INFO', '[IFRAME-PROBE] origin=' + window.location.origin + ' href=' + window.location.href + ' hasLS=' + hasLS + ' hasIDB=' + hasIDB); } } catch(_) {}",
 	"def(Object, 'hasOwn', function(o, p){ if(o == null) throw new TypeError('Cannot convert undefined or null to object'); return Object.prototype.hasOwnProperty.call(Object(o), p); });",
 	"def(Array.prototype, 'at', function(i){ var n = Math.trunc(Number(i)) || 0; var k = n < 0 ? this.length + n : n; return (k < 0 || k >= this.length) ? undefined : this[k]; });",
 	"def(String.prototype, 'at', function(i){ var s = String(this); var n = Math.trunc(Number(i)) || 0; var k = n < 0 ? s.length + n : n; return (k < 0 || k >= s.length) ? undefined : s.charAt(k); });",
@@ -36001,13 +36020,12 @@ var Iframe_vue_vue_type_script_setup_true_lang_default$1 = /*@__PURE__*/ defineC
 			iframe_ref.value?.contentWindow?.postMessage({ type: "TH_UPDATE_VIEWPORT_HEIGHT" }, "*");
 		});
 		const src_prop = computed((old_src_prop) => {
-			if (old_src_prop?.src) URL.revokeObjectURL(old_src_prop.src);
+			if (old_src_prop?.src) __thReleaseIframeHtml(old_src_prop.src);
 			const content = createSrcContent$1($pre.find("code").text(), props.useBlobUrl);
-			if (!props.useBlobUrl) return { srcdoc: content };
-			return { src: URL.createObjectURL(new Blob([content], { type: "text/html" })) };
+			return { src: __thRegisterIframeHtml(content) };
 		});
 		onUnmounted(() => {
-			if (src_prop.value.src) URL.revokeObjectURL(src_prop.value.src);
+			if (src_prop.value.src) __thReleaseIframeHtml(src_prop.value.src);
 		});
 		const prefixed_id = computed(() => `TH-message--${props.id}`);
 		onMounted(() => {
@@ -46088,7 +46106,7 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2-ios15.4",
+	version: "4.13.2-ios15.5",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
 	auto_update: true,
 	minimum_client_version: "1.13.0",
@@ -62617,13 +62635,12 @@ var Iframe_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCom
 		__expose();
 		const props = __props;
 		const src_prop = computed((old_src_prop) => {
-			if (old_src_prop?.src) URL.revokeObjectURL(old_src_prop.src);
+			if (old_src_prop?.src) __thReleaseIframeHtml(old_src_prop.src);
 			const content = createSrcContent(props.content, props.useBlobUrl, props.useCleanupProtector);
-			if (!props.useBlobUrl) return { srcdoc: content };
-			return { src: URL.createObjectURL(new Blob([content], { type: "text/html" })) };
+			return { src: __thRegisterIframeHtml(content) };
 		});
 		onUnmounted(() => {
-			if (src_prop.value.src) URL.revokeObjectURL(src_prop.value.src);
+			if (src_prop.value.src) __thReleaseIframeHtml(src_prop.value.src);
 		});
 		const __returned__ = {
 			props,

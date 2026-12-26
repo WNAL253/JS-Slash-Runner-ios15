@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+(function () {
+  function boot() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var key = params.get('th_seq');
+      var map = window.parent && window.parent.__TH_IFRAME_PAYLOADS__;
+      var html = key && map ? map[key] : null;
+      if (typeof html === 'string') {
+        document.open();
+        document.write(html);
+        document.close();
+      }
+    } catch (err) {
+      try {
+        if (window.parent && window.parent.__TT_DIAG_LOG__) {
+          window.parent.__TT_DIAG_LOG__.push('ERR', '[IFRAME-HOST] ' + String(err));
+        }
+      } catch (_) {}
+    }
+  }
+  // Defer past initial HTML parser nesting (HTML5 §8.4.3) so document.open() replaces the full document cleanly
+  // while preserving the real tauri://localhost origin (native localStorage, sessionStorage, indexedDB).
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(boot, 0);
+  }, { once: true });
+})();
+</script>
+</body>
+</html>
