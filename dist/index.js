@@ -46013,7 +46013,7 @@ async function processUserInputWithImages(user_input = "", use_preset = true, im
 	};
 }
 var manifest_default = {
-	display_name: "酒馆助手",
+	display_name: "酒馆助手 (iOS 15)",
 	loading_order: 100,
 	requires: [],
 	optional: [],
@@ -46022,8 +46022,8 @@ var manifest_default = {
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
 	version: "4.13.2",
-	homePage: "https://github.com/N0VI028/JS-Slash-Runner",
-	auto_update: true,
+	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
+	auto_update: false,
 	minimum_client_version: "1.13.0",
 	i18n: {
 		"en": "i18n/en.json",
