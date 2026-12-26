@@ -115,6 +115,13 @@ export default defineConfig(({ mode }) => ({
     outDir: 'dist',
     emptyOutDir: false,
 
+    // iOS 15.4 / Safari 15 JSC compatibility:
+    // Keep minify: false and target: 'safari15'. Additionally, Vue 3.5's
+    // `setupRenderEffect` mutates its closure-captured parameter
+    // (`initialVNode = container = anchor = null`), which triggers a Safari 15.4
+    // DFG JIT bug causing `initialVNode` to evaluate to `null` at
+    // `initialVNode.el = subTree.el`. `dist/index.js` is patched to store mount
+    // state on `instance._ios15Mount` and read `instance.vnode` from the heap.
     sourcemap: false,
 
     minify: false,

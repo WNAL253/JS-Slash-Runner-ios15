@@ -3806,15 +3806,20 @@ function baseCreateRenderer(options, createHydrationFns) {
 		}
 	};
 	const setupRenderEffect = (instance, initialVNode, container, anchor, parentSuspense, namespace, optimized) => {
+		instance._ios15Mount = { vnode: initialVNode, container, anchor };
 		const componentUpdateFn = () => {
 			if (!instance.isMounted) {
 				let vnodeHook;
-				const { el, props } = initialVNode;
+				const mountInfo = instance._ios15Mount;
+				const mountVNode = instance.vnode || (mountInfo && mountInfo.vnode);
+				const mountContainer = mountInfo ? mountInfo.container : null;
+				const mountAnchor = mountInfo ? mountInfo.anchor : null;
+				const { el, props } = mountVNode;
 				const { bm, m, parent, root, type } = instance;
-				const isAsyncWrapperVNode = isAsyncWrapper(initialVNode);
+				const isAsyncWrapperVNode = isAsyncWrapper(mountVNode);
 				toggleRecurse(instance, false);
 				if (bm) invokeArrayFns(bm);
-				if (!isAsyncWrapperVNode && (vnodeHook = props && props.onVnodeBeforeMount)) invokeVNodeHook(vnodeHook, parent, initialVNode);
+				if (!isAsyncWrapperVNode && (vnodeHook = props && props.onVnodeBeforeMount)) invokeVNodeHook(vnodeHook, parent, mountVNode);
 				toggleRecurse(instance, true);
 				if (el && hydrateNode) {
 					const hydrateSubTree = () => {
@@ -3826,18 +3831,20 @@ function baseCreateRenderer(options, createHydrationFns) {
 				} else {
 					if (root.ce && root.ce._hasShadowRoot()) root.ce._injectChildStyle(type, instance.parent ? instance.parent.type : void 0);
 					const subTree = instance.subTree = renderComponentRoot(instance);
-					patch(null, subTree, container, anchor, instance, parentSuspense, namespace);
-					initialVNode.el = subTree.el;
+					patch(null, subTree, mountContainer, mountAnchor, instance, parentSuspense, namespace);
+					const targetVNode = instance.vnode || mountVNode;
+					if (targetVNode && subTree) targetVNode.el = subTree.el;
 				}
 				if (m) queuePostRenderEffect(m, parentSuspense);
 				if (!isAsyncWrapperVNode && (vnodeHook = props && props.onVnodeMounted)) {
-					const scopedInitialVNode = initialVNode;
+					const scopedInitialVNode = instance.vnode || mountVNode;
 					queuePostRenderEffect(() => invokeVNodeHook(vnodeHook, parent, scopedInitialVNode), parentSuspense);
 				}
-				if (initialVNode.shapeFlag & 256 || parent && isAsyncWrapper(parent.vnode) && parent.vnode.shapeFlag & 256) instance.a && queuePostRenderEffect(instance.a, parentSuspense);
+				const activeVNode = instance.vnode || mountVNode;
+				if ((activeVNode && activeVNode.shapeFlag & 256) || parent && isAsyncWrapper(parent.vnode) && parent.vnode.shapeFlag & 256) instance.a && queuePostRenderEffect(instance.a, parentSuspense);
 				instance.isMounted = true;
 				devtoolsComponentAdded(instance);
-				initialVNode = container = anchor = null;
+				instance._ios15Mount = null;
 			} else {
 				let { next, bu, u, parent, vnode } = instance;
 				{
