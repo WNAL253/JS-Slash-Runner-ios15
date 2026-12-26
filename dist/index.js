@@ -35851,6 +35851,58 @@ var cleanup_protector_default = "// 优先获取原生的主窗口 jQuery 对象
 var parent_jquery_default = "window.$ = window.parent.$;\nwindow.jQuery = window.parent.jQuery;\n";
 // src/iframe/predefine.js?raw
 var predefine_default = "window._ = window.parent._;\nconst iframeId = window.frameElement?.id || window.name;\nif (iframeId) {\n  // Cache the iframe id in case frameElement disappears (e.g., Firefox removing srcdoc iframes on navigation)\n  // and also put it on window.name so it survives DOM removal.\n  window.__TH_IFRAME_ID = iframeId;\n  if (!window.name) {\n    window.name = iframeId;\n  }\n}\nlet result = _(window);\nresult = result.merge(_.pick(window.parent, ['EjsTemplate', 'TavernHelper', 'YAML', 'showdown', 'toastr', 'z']));\nresult = result.merge(_.omit(_.get(window.parent, 'TavernHelper'), '_bind'));\nresult = result.merge(\n  ...Object.entries(_.get(window.parent, 'TavernHelper')._bind).map(([key, value]) => ({\n    [key.replace('_', '')]: value.bind(window),\n  })),\n);\nresult.value();\n\n// pinia 4.0.0+ 必须设置这个, 考虑到影响了非常多脚本/前端, 直接在这里统一设置\n_.set(window, '__VUE_PROD_DEVTOOLS__', true); // 不使用 vue devtools 时不会有性能开销, 默认启用即可\n_.set(window, '__VUE_OPTIONS_API__', true);\n_.set(window, '__VUE_PROD_HYDRATION_MISMATCH_DETAILS__', false);\n\nObject.defineProperty(window, 'SillyTavern', {\n  get: () => {\n    const SillyTavern = _.get(window.parent, 'SillyTavern');\n    const getContext = () => {\n      return { ...SillyTavern.getContext(), writeExtensionField: _th_impl.writeExtensionField };\n    };\n    return { ...getContext(), getContext };\n  },\n});\n\n// 其实应该用 waitGlobalInitialized 来等待 Mvu 初始化完毕, 这里设置 window.Mvu 只是为了兼容性\nif (_.has(window.parent, 'Mvu')) {\n  Object.defineProperty(window, 'Mvu', {\n    get: () => _.get(window.parent, 'Mvu'),\n    // Mvu 脚本自己还会 `_.set()` 自己的变量, 所以这里设置一个空 set\n    set: () => {},\n    configurable: true,\n  });\n}\n\n$(window).on('pagehide', () => {\n  eventClearAll();\n});\n";
+var __thOrigin = window.location.origin;
+var __thExtLibBase = new URL("../lib/", import.meta.url).href;
+function __thInlineScript(code) {
+	return "<script>\n" + String(code || "").replace(/<\/script/gi, "<\\/script") + "\n<\/script>";
+}
+var __thIos15IframeBootstrap = [
+	"(function(){",
+	"var P = window.parent;",
+	"function def(obj, k, fn){ if(obj && typeof obj[k] !== 'function'){ try{ Object.defineProperty(obj, k, { value: fn, writable: true, configurable: true }); }catch(_){} } }",
+	"try { new RegExp('(?<=a)(?<!b)'); } catch(_) {",
+	"  try { if (P && typeof P.__TT_CREATE_LOOKBEHIND_REGEXP__ === 'function') { window.RegExp = P.__TT_CREATE_LOOKBEHIND_REGEXP__(window.RegExp); } } catch(__) {}",
+	"}",
+	"def(Object, 'hasOwn', function(o, p){ if(o == null) throw new TypeError('Cannot convert undefined or null to object'); return Object.prototype.hasOwnProperty.call(Object(o), p); });",
+	"def(Array.prototype, 'at', function(i){ var n = Math.trunc(Number(i)) || 0; var k = n < 0 ? this.length + n : n; return (k < 0 || k >= this.length) ? undefined : this[k]; });",
+	"def(String.prototype, 'at', function(i){ var s = String(this); var n = Math.trunc(Number(i)) || 0; var k = n < 0 ? s.length + n : n; return (k < 0 || k >= s.length) ? undefined : s.charAt(k); });",
+	"def(Array.prototype, 'findLastIndex', function(cb, t){ for(var i = this.length - 1; i >= 0; i--){ if(cb.call(t, this[i], i, this)) return i; } return -1; });",
+	"def(Array.prototype, 'findLast', function(cb, t){ for(var i = this.length - 1; i >= 0; i--){ if(cb.call(t, this[i], i, this)) return this[i]; } return undefined; });",
+	"def(Array.prototype, 'toSorted', function(cmp){ return this.slice().sort(cmp); });",
+	"def(Array.prototype, 'toReversed', function(){ return this.slice().reverse(); });",
+	"def(Array.prototype, 'toSpliced', function(start, del){ var c = this.slice(); if(arguments.length === 0) return c; if(arguments.length === 1){ c.splice(start); return c; } var rest = Array.prototype.slice.call(arguments, 2); c.splice.apply(c, [start, del].concat(rest)); return c; });",
+	"def(Array.prototype, 'with', function(i, v){ var n = Math.trunc(Number(i)) || 0; var k = n < 0 ? this.length + n : n; if(k < 0 || k >= this.length) throw new RangeError('Invalid index'); var c = this.slice(); c[k] = v; return c; });",
+	"def(Promise, 'withResolvers', function(){ var res, rej; var p = new this(function(r, j){ res = r; rej = j; }); return { promise: p, resolve: res, reject: rej }; });",
+	"def(Object, 'groupBy', function(items, fn){ var r = Object.create(null); var i = 0; for(var item of items){ var k = fn(item, i++); if(!Object.prototype.hasOwnProperty.call(r, k)) r[k] = []; r[k].push(item); } return r; });",
+	"def(Map, 'groupBy', function(items, fn){ var r = new Map(); var i = 0; for(var item of items){ var k = fn(item, i++); var l = r.get(k); if(!l){ l = []; r.set(k, l); } l.push(item); } return r; });",
+	"if (typeof Response === 'function') def(Response, 'json', function(data, init){ init = init || {}; var h = new Headers(init.headers); if(!h.has('content-type')) h.set('content-type', 'application/json'); var b = JSON.stringify(data); if(b === undefined) throw new TypeError('Not JSON-serializable'); return new Response(b, Object.assign({}, init, { headers: h })); });",
+	"if (typeof AbortSignal === 'function') {",
+	"  var mkAbortErr = function(m, n){ return typeof DOMException === 'function' ? new DOMException(m, n) : Object.assign(new Error(m), { name: n }); };",
+	"  def(AbortSignal.prototype, 'throwIfAborted', function(){ if(this.aborted) throw this.reason !== undefined ? this.reason : mkAbortErr('The operation was aborted.', 'AbortError'); });",
+	"  if (typeof AbortController === 'function') {",
+	"    def(AbortSignal, 'timeout', function(ms){ var n = Number(ms); if(!Number.isFinite(n) || n < 0) throw new TypeError('Invalid timeout'); var c = new AbortController(); setTimeout(function(){ c.abort(mkAbortErr('The operation timed out.', 'TimeoutError')); }, n); return c.signal; });",
+	"    def(AbortSignal, 'any', function(sigs){ var list = Array.from(sigs || []); var c = new AbortController(); for(var i = 0; i < list.length; i++){ var s = list[i]; if(s && s.aborted){ c.abort(s.reason !== undefined ? s.reason : mkAbortErr('The operation was aborted.', 'AbortError')); return c.signal; } } var clean = []; var done = function(){ for(var j = 0; j < clean.length; j++){ try{ clean[j](); }catch(_){} } clean.length = 0; }; list.forEach(function(s){ if(!s || typeof s.addEventListener !== 'function') return; var fn = function(){ done(); c.abort(s.reason !== undefined ? s.reason : mkAbortErr('The operation was aborted.', 'AbortError')); }; s.addEventListener('abort', fn, { once: true }); clean.push(function(){ s.removeEventListener('abort', fn); }); }); return c.signal; });",
+	"  }",
+	"}",
+	"if (typeof URL === 'function') {",
+	"  def(URL, 'canParse', function(u, b){ try{ new URL(u, b); return true; }catch(_){ return false; } });",
+	"  def(URL, 'parse', function(u, b){ try{ return new URL(u, b); }catch(_){ return null; } });",
+	"}",
+	"def(String.prototype, 'isWellFormed', function(){ var s = String(this); for(var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); if(c >= 0xd800 && c <= 0xdbff){ var nx = s.charCodeAt(i + 1); if(nx >= 0xdc00 && nx <= 0xdfff) i++; else return false; } else if(c >= 0xdc00 && c <= 0xdfff) return false; } return true; });",
+	"def(String.prototype, 'toWellFormed', function(){ var s = String(this), o = ''; for(var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); if(c >= 0xd800 && c <= 0xdbff){ var nx = s.charCodeAt(i + 1); if(nx >= 0xdc00 && nx <= 0xdfff){ o += s[i] + s[i + 1]; i++; } else o += '\\uFFFD'; } else if(c >= 0xdc00 && c <= 0xdfff) o += '\\uFFFD'; else o += s[i]; } return o; });",
+	"def(window.RegExp, 'escape', function(x){ if(typeof x !== 'string') throw new TypeError('RegExp.escape: string required'); return x.replace(/[\\\\^$.*+?()[\\]{}|/\\-]/g, '\\\\$&'); });",
+	"if (typeof Element === 'function') def(Element.prototype, 'checkVisibility', function(opt){ if(!this.isConnected) return false; var st = window.getComputedStyle && window.getComputedStyle(this); if(!st || st.display === 'none') return false; if(opt && opt.checkVisibilityCSS && (st.visibility === 'hidden' || st.visibility === 'collapse')) return false; if(opt && opt.checkOpacity && parseFloat(st.opacity) === 0) return false; return this.getClientRects().length > 0; });",
+	"if (typeof crypto !== 'undefined' && typeof crypto.randomUUID !== 'function' && typeof crypto.getRandomValues === 'function') def(crypto, 'randomUUID', function(){ var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80; var h = Array.from(b, function(v){ return v.toString(16).padStart(2, '0'); }).join(''); return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20); });",
+	"if (typeof window.requestIdleCallback !== 'function') window.requestIdleCallback = function(cb){ var st = Date.now(); return setTimeout(function(){ cb({ didTimeout: false, timeRemaining: function(){ return Math.max(0, 50 - (Date.now() - st)); } }); }, 1); };",
+	"if (typeof window.cancelIdleCallback !== 'function') window.cancelIdleCallback = function(id){ clearTimeout(id); };",
+	"function getTag(){ try{ return window.__TH_IFRAME_ID || (window.frameElement && window.frameElement.id) || window.name || 'iframe'; }catch(_){ return 'iframe'; } }",
+	"function fmt(a){ if(a instanceof Error) return (a.name || 'Error') + ': ' + (a.message || '') + (a.stack ? '\\n' + a.stack : ''); if(typeof a === 'string') return a; try{ return JSON.stringify(a); }catch(_){ return String(a); } }",
+	"function forward(level, args){ try{ var tag = getTag(); if(window._th_impl && typeof window._th_impl._log === 'function'){ window._th_impl._log(tag, level, args.map(fmt).join(' ')); } if(level === 'error' && P && P.__TT_DIAG_LOG__ && typeof P.__TT_DIAG_LOG__.push === 'function'){ P.__TT_DIAG_LOG__.push('ERR', '[IFRAME ' + tag + '] ' + args.map(fmt).join(' ')); } }catch(_){} }",
+	"['debug','info','log','warn','error'].forEach(function(lvl){ var orig = console[lvl] && console[lvl].bind(console); if(!orig) return; console[lvl] = function(){ var a = Array.prototype.slice.call(arguments); forward(lvl, a); return orig.apply(console, a); }; });",
+	"window.addEventListener('error', function(e){ if(e && e.target && e.target !== window && !e.message) return; var loc = e && e.filename ? (' @ ' + e.filename + ':' + e.lineno + ':' + e.colno) : ''; forward('error', [e && e.error ? e.error : ((e && e.message) || 'Unknown iframe error') + loc]); });",
+	"window.addEventListener('unhandledrejection', function(e){ forward('error', ['unhandledrejection:', e ? e.reason : undefined]); });",
+	"})();"
+].join("\n");
 // src/iframe/script_url.ts
 function createObjectURLFromScript(code) {
 	return URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
@@ -35860,8 +35912,8 @@ var adjust_viewport_url = createObjectURLFromScript(adjust_viewport_default);
 var cleanup_protector_url = createObjectURLFromScript(cleanup_protector_default);
 var parent_jquery_url = createObjectURLFromScript(parent_jquery_default);
 var predefine_url = createObjectURLFromScript(predefine_default);
-// src/iframe/third_party_message.html?raw
-var third_party_message_default = "<link rel=\"stylesheet\" href=\"https://testingcf.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css\" />\n<script src=\"/scripts/extensions/third-party/JS-Slash-Runner/lib/tailwindcss.min.js\"><\/script>\n<script src=\"https://testingcf.jsdelivr.net/npm/jquery/dist/jquery.min.js\"><\/script>\n<script src=\"https://testingcf.jsdelivr.net/npm/jquery-ui/dist/jquery-ui.min.js\"><\/script>\n<link rel=\"stylesheet\" href=\"https://testingcf.jsdelivr.net/npm/jquery-ui/themes/base/theme.min.css\" />\n<script src=\"https://testingcf.jsdelivr.net/npm/jquery-ui-touch-punch\"><\/script>\n<script src=\"https://testingcf.jsdelivr.net/npm/vue/dist/vue.runtime.global.prod.min.js\"><\/script>\n<script src=\"https://testingcf.jsdelivr.net/npm/vue-router/dist/vue-router.global.prod.min.js\"><\/script>\n";
+// src/iframe/third_party_message.html?raw (iOS 15.4 local assets, zero CDN blocking)
+var third_party_message_default = `<link rel="stylesheet" href="${__thOrigin}/css/fontawesome.min.css" />\n<link rel="stylesheet" href="${__thOrigin}/css/solid.min.css" />\n<link rel="stylesheet" href="${__thOrigin}/css/brands.min.css" />\n<script src="${__thExtLibBase}tailwindcss.min.js"><\/script>\n<script src="${__thOrigin}/lib/jquery-3.5.1.min.js"><\/script>\n<script src="${__thOrigin}/lib/jquery-ui.min.js"><\/script>\n<link rel="stylesheet" href="${__thOrigin}/css/jquery-ui.min.css" />\n<script src="${__thOrigin}/lib/jquery.ui.touch-punch.min.js"><\/script>\n<script src="${__thExtLibBase}vue.runtime.global.prod.min.js"><\/script>\n<script src="${__thExtLibBase}vue-router.global.prod.min.js"><\/script>\n`;
 // src/panel/render/iframe.ts
 function replaceVhInContent(content) {
 	const has_css_min_vh = /min-height\s*:\s*[^;{}]*\d+(?:\.\d+)?vh/gi.test(content);
@@ -35901,18 +35953,19 @@ function createSrcContent$1(content, use_blob_url) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-${use_blob_url ? `<base href="${window.location.origin}"/>` : ""}
+${use_blob_url ? `<base href="${__thOrigin}/"/>` : ""}
 <style>
 *,*::before,*::after{box-sizing:border-box;}
 html,body{margin:0!important;padding:0;overflow:hidden!important;max-width:100%!important;}
 .user_avatar,.user-avatar{background-image:url('${getUserAvatarPath()}')}
 .char_avatar,.char-avatar{background-image:url('${getCharAvatarPath$1()}')}
 </style>
+${__thInlineScript(__thIos15IframeBootstrap)}
 ${third_party_message_default}
-<script src="${predefine_url}"><\/script>
-<script src="https://testingcf.jsdelivr.net/gh/N0VI028/JS-Slash-Runner/src/iframe/node_modules/log.js"><\/script>
-<script src="${adjust_viewport_url}"><\/script>
-<script src="${adjust_iframe_height_url}"><\/script>
+${__thInlineScript("if (typeof window.$ !== 'function' && window.parent && window.parent.$) { window.$ = window.jQuery = window.parent.$; }")}
+${__thInlineScript(predefine_default)}
+${__thInlineScript(adjust_viewport_default)}
+${__thInlineScript(adjust_iframe_height_default)}
 </head>
 <body>
 ${content}
@@ -46028,7 +46081,7 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2-ios15.2",
+	version: "4.13.2-ios15.3",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
 	auto_update: true,
 	minimum_client_version: "1.13.0",
@@ -62521,19 +62574,19 @@ function _sfc_render$24(_ctx, _cache, $props, $setup, $data, $options) {
 	])])], 64);
 }
 var Container_default = /*#__PURE__*/ _plugin_vue_export_helper_default(Container_vue_vue_type_script_setup_true_lang_default, [["render", _sfc_render$24], ["__file", "Container.vue"]]);
-// src/iframe/third_party_script.html?raw
-var third_party_script_default = "<script src=\"https://testingcf.jsdelivr.net/npm/vue/dist/vue.runtime.global.prod.min.js\"><\/script>\n<script src=\"https://testingcf.jsdelivr.net/npm/vue-router/dist/vue-router.global.prod.min.js\"><\/script>\n";
+// src/iframe/third_party_script.html?raw (iOS 15.4 local patched Vue + VueRouter)
+var third_party_script_default = `<script src="${__thExtLibBase}vue.runtime.global.prod.min.js"><\/script>\n<script src="${__thExtLibBase}vue-router.global.prod.min.js"><\/script>\n`;
 // src/panel/script/iframe.ts
 function createSrcContent(content, use_blob_url, use_cleanup_protector) {
 	return `<!DOCTYPE html>
 <html>
 <head>
-${use_blob_url ? `<base href="${window.location.origin}"/>` : ""}
+${use_blob_url ? `<base href="${__thOrigin}/"/>` : ""}
+${__thInlineScript(__thIos15IframeBootstrap)}
 ${third_party_script_default}
-<script src="${parent_jquery_url}"><\/script>
-<script src="${predefine_url}"><\/script>
-${use_cleanup_protector && !content.includes("pagehide") ? `<script src="${cleanup_protector_url}"><\/script>` : ""}
-<script src="https://testingcf.jsdelivr.net/gh/N0VI028/JS-Slash-Runner/src/iframe/node_modules/log.js"><\/script>
+${__thInlineScript(parent_jquery_default)}
+${__thInlineScript(predefine_default)}
+${use_cleanup_protector && !content.includes("pagehide") ? __thInlineScript(cleanup_protector_default) : ""}
 </head>
 <body>
 <script type="module">
@@ -68873,7 +68926,7 @@ var Panel_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComp
 	setup(__props, { expose: __expose }) {
 		__expose();
 		const current_version = getTavernHelperVersion();
-		useScriptTag("https://testingcf.jsdelivr.net/npm/vue/dist/vue.runtime.global.prod.min.js");
+		useScriptTag(__thExtLibBase + "vue.runtime.global.prod.min.js");
 		const tabs = [
 			{
 				key: "render",
