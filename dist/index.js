@@ -35914,6 +35914,7 @@ window.__TT_IOS15_LOADER_URL__ = __thExtLibBase + "ios15-module-loader.js";
 						body = "import " + JSON.stringify(window.location.origin + "/lib/polyfill.js") + ";\nimport " + JSON.stringify(absUrl) + ";\n";
 					}
 					const blobUrl = URL.createObjectURL(new Blob([body], { type: "application/javascript" }));
+					setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 15000);
 					const workerOpts = hasInstaller
 						? options
 						: Object.assign({}, options, { type: "module" });
@@ -35980,7 +35981,7 @@ function __thTransformFrontendHtml(html) {
 			return `<script>window.__TT_RUN_USER_MODULE__&&window.__TT_RUN_USER_MODULE__(${__thSafeJsonStr(body)},${baseUrlExpr});<\/script>`;
 		}
 		if (srcVal) return full;
-		if (/\(\?<[=!]|\b(localStorage|sessionStorage|indexedDB|eval|Function)\b|\bimport\s*\(|\/[dgimsuy]*v\b/.test(body)) {
+		if (/\(\?<[=!]|\b(localStorage|sessionStorage|indexedDB)\b|\bimport\s*\(/.test(body)) {
 			return `<script>window.__TT_RUN_USER_CLASSIC__&&window.__TT_RUN_USER_CLASSIC__(${__thSafeJsonStr(body)},${baseUrlExpr});<\/script>`;
 		}
 		return full;
@@ -46216,7 +46217,7 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2-ios15.8",
+	version: "4.13.2-ios15.9",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
 	auto_update: true,
 	minimum_client_version: "1.13.0",
