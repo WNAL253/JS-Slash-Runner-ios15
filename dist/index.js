@@ -35853,6 +35853,80 @@ var parent_jquery_default = "window.$ = window.parent.$;\nwindow.jQuery = window
 var predefine_default = "window._ = window.parent._;\nconst iframeId = window.frameElement?.id || window.name;\nif (iframeId) {\n  // Cache the iframe id in case frameElement disappears (e.g., Firefox removing srcdoc iframes on navigation)\n  // and also put it on window.name so it survives DOM removal.\n  window.__TH_IFRAME_ID = iframeId;\n  if (!window.name) {\n    window.name = iframeId;\n  }\n}\nlet result = _(window);\nresult = result.merge(_.pick(window.parent, ['EjsTemplate', 'TavernHelper', 'YAML', 'showdown', 'toastr', 'z']));\nresult = result.merge(_.omit(_.get(window.parent, 'TavernHelper'), '_bind'));\nresult = result.merge(\n  ...Object.entries(_.get(window.parent, 'TavernHelper')._bind).map(([key, value]) => ({\n    [key.replace('_', '')]: value.bind(window),\n  })),\n);\nresult.value();\n\n// pinia 4.0.0+ 必须设置这个, 考虑到影响了非常多脚本/前端, 直接在这里统一设置\n_.set(window, '__VUE_PROD_DEVTOOLS__', true); // 不使用 vue devtools 时不会有性能开销, 默认启用即可\n_.set(window, '__VUE_OPTIONS_API__', true);\n_.set(window, '__VUE_PROD_HYDRATION_MISMATCH_DETAILS__', false);\n\nObject.defineProperty(window, 'SillyTavern', {\n  get: () => {\n    const SillyTavern = _.get(window.parent, 'SillyTavern');\n    const getContext = () => {\n      return { ...SillyTavern.getContext(), writeExtensionField: _th_impl.writeExtensionField };\n    };\n    return { ...getContext(), getContext };\n  },\n});\n\n// 其实应该用 waitGlobalInitialized 来等待 Mvu 初始化完毕, 这里设置 window.Mvu 只是为了兼容性\nif (_.has(window.parent, 'Mvu')) {\n  Object.defineProperty(window, 'Mvu', {\n    get: () => _.get(window.parent, 'Mvu'),\n    // Mvu 脚本自己还会 `_.set()` 自己的变量, 所以这里设置一个空 set\n    set: () => {},\n    configurable: true,\n  });\n}\n\n$(window).on('pagehide', () => {\n  eventClearAll();\n});\n";
 var __thOrigin = window.location.origin;
 var __thExtLibBase = new URL("../lib/", import.meta.url).href;
+window.__TT_IOS15_LOADER_URL__ = __thExtLibBase + "ios15-module-loader.js";
+(function __thBootIos15MainWindow() {
+	try {
+		if (typeof window === "undefined") return;
+		const loaderUrl = window.__TT_IOS15_LOADER_URL__;
+		const runLoader = (src) => {
+			if (typeof src !== "string" || !src) return;
+			window.__TT_IOS15_LOADER_SRC__ = src;
+			if (!window.__TT_IOS15_MODULE_LOADER_INSTALLED__) {
+				const nativeEval = window.__TT_NATIVE_EVAL__ || window.eval;
+				(0, nativeEval)(src);
+			}
+		};
+		if (typeof window.__TT_IOS15_LOADER_SRC__ === "string" && window.__TT_IOS15_LOADER_SRC__) {
+			runLoader(window.__TT_IOS15_LOADER_SRC__);
+		} else if (typeof fetch === "function") {
+			fetch(loaderUrl)
+				.then((r) => (r && r.ok ? r.text() : ""))
+				.then((src) => { runLoader(src); })
+				.catch(() => {
+					if (!window.__TT_IOS15_MODULE_LOADER_INSTALLED__ && document && (document.head || document.documentElement)) {
+						const s = document.createElement("script");
+						s.src = loaderUrl;
+						(document.head || document.documentElement).appendChild(s);
+					}
+				});
+		}
+	} catch (_) {}
+})();
+(function __thInstallIos15WorkerWrapper() {
+	try {
+		if (typeof window === "undefined" || typeof window.Worker !== "function") return;
+		if (window.__TT_IOS15_WORKER_WRAPPED__) return;
+		const NativeRe = window.__TT_NATIVE_REGEXP__ || window.RegExp;
+		let nativeHasLookbehind = false;
+		try {
+			new NativeRe("(?<=a)(?<!b)");
+			nativeHasLookbehind = true;
+		} catch (_) {
+			nativeHasLookbehind = false;
+		}
+		if (nativeHasLookbehind) return;
+		window.__TT_IOS15_WORKER_WRAPPED__ = true;
+		const OrigWorker = window.Worker;
+		const WrappedWorker = function Worker(scriptURL, options) {
+			try {
+				const rawUrl = String(scriptURL || "");
+				if (rawUrl.includes("v8-regex-worker.js")) {
+					const absUrl = new URL(rawUrl, window.location.href).href;
+					const hasInstaller = typeof window.__TT_INSTALL_LOOKBEHIND_REGEXP__ === "function";
+					const isModule = Boolean(options && options.type === "module");
+					let body;
+					if (hasInstaller) {
+						const prelude = "(" + window.__TT_INSTALL_LOOKBEHIND_REGEXP__.toString() + ")(globalThis);\n";
+						body = isModule
+							? (prelude + "import " + JSON.stringify(absUrl) + ";\n")
+							: (prelude + "importScripts(" + JSON.stringify(absUrl) + ");\n");
+					} else {
+						body = "import " + JSON.stringify(window.location.origin + "/lib/polyfill.js") + ";\nimport " + JSON.stringify(absUrl) + ";\n";
+					}
+					const blobUrl = URL.createObjectURL(new Blob([body], { type: "application/javascript" }));
+					const workerOpts = hasInstaller
+						? options
+						: Object.assign({}, options, { type: "module" });
+					return workerOpts === undefined ? new OrigWorker(blobUrl) : new OrigWorker(blobUrl, workerOpts);
+				}
+			} catch (_) {}
+			return options === undefined ? new OrigWorker(scriptURL) : new OrigWorker(scriptURL, options);
+		};
+		WrappedWorker.prototype = OrigWorker.prototype;
+		Object.setPrototypeOf(WrappedWorker, OrigWorker);
+		window.Worker = WrappedWorker;
+	} catch (_) {}
+})();
 var __thIframePayloads = window.__TH_IFRAME_PAYLOADS__ || (window.__TH_IFRAME_PAYLOADS__ = Object.create(null));
 var __thIframeSeq = 0;
 function __thRegisterIframeHtml(html) {
@@ -35881,8 +35955,17 @@ function __thSafeJsonStr(s) {
 		.replace(/\u2029/g, "\\u2029");
 }
 function __thTransformFrontendHtml(html) {
-	if (typeof html !== "string" || !/<script\b/i.test(html)) return html;
-	return html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
+	if (typeof html !== "string") return html;
+	let out = html;
+	if (typeof window !== "undefined" && typeof window.__TT_NORMALIZE_CSS_SAFARI15__ === "function" && /<style\b/i.test(out)) {
+		out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script>|(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (full, open, css, close) => {
+			if (!open) return full;
+			return open + window.__TT_NORMALIZE_CSS_SAFARI15__(css) + close;
+		});
+	}
+	if (!/<script\b/i.test(out)) return out;
+	const baseUrlExpr = "(window.location.href==='about:srcdoc'?(window.parent&&window.parent.location&&window.parent.location.href!=='about:srcdoc'?window.parent.location.href:'tauri://localhost/'):window.location.href)";
+	return out.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
 		const typeMatch = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
 		const rawType = (typeMatch ? (typeMatch[1] ?? typeMatch[2] ?? typeMatch[3] ?? "") : "").trim().toLowerCase();
 		const isModule = rawType === "module";
@@ -35892,13 +35975,13 @@ function __thTransformFrontendHtml(html) {
 		const srcVal = srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "").trim() : "";
 		if (isModule) {
 			if (srcVal) {
-				return `<script>window.__TT_RUN_REMOTE_MODULE__&&window.__TT_RUN_REMOTE_MODULE__(${__thSafeJsonStr(srcVal)},window.location.href);<\/script>`;
+				return `<script>window.__TT_RUN_REMOTE_MODULE__&&window.__TT_RUN_REMOTE_MODULE__(${__thSafeJsonStr(srcVal)},${baseUrlExpr});<\/script>`;
 			}
-			return `<script>window.__TT_RUN_USER_MODULE__&&window.__TT_RUN_USER_MODULE__(${__thSafeJsonStr(body)},window.location.href);<\/script>`;
+			return `<script>window.__TT_RUN_USER_MODULE__&&window.__TT_RUN_USER_MODULE__(${__thSafeJsonStr(body)},${baseUrlExpr});<\/script>`;
 		}
 		if (srcVal) return full;
-		if (/\(\?<[=!]|\b(localStorage|sessionStorage|indexedDB)\b|\bimport\s*\(/.test(body)) {
-			return `<script>window.__TT_RUN_USER_CLASSIC__&&window.__TT_RUN_USER_CLASSIC__(${__thSafeJsonStr(body)},window.location.href);<\/script>`;
+		if (/\(\?<[=!]|\b(localStorage|sessionStorage|indexedDB|eval|Function)\b|\bimport\s*\(|\/[dgimsuy]*v\b/.test(body)) {
+			return `<script>window.__TT_RUN_USER_CLASSIC__&&window.__TT_RUN_USER_CLASSIC__(${__thSafeJsonStr(body)},${baseUrlExpr});<\/script>`;
 		}
 		return full;
 	});
@@ -46133,7 +46216,7 @@ var manifest_default = {
 	css: "dist/index.css",
 	hooks: { "activate": "activateTauriTavernChatSurface" },
 	author: "KAKAA",
-	version: "4.13.2-ios15.7",
+	version: "4.13.2-ios15.8",
 	homePage: "https://github.com/WNAL253/JS-Slash-Runner-ios15",
 	auto_update: true,
 	minimum_client_version: "1.13.0",
